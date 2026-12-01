@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+
+/* Let the app fill the whole browser window, so the map can take the
+   remaining height once the header is placed. */
+html,
+body,
+#app {
+  height: 100%;
+}
