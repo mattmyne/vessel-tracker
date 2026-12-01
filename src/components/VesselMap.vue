@@ -19,9 +19,13 @@ const props = defineProps<{
   current: VesselReport | null
 }>()
 
-// Centre of Poole Harbour, as [longitude, latitude] (MapLibre's order).
-const pooleHarbourCentre: [number, number] = [-1.96, 50.69]
-const initialZoom = 13
+// The area shown when the map opens: Poole Quay, the harbour entrance and the
+// edge of Poole Bay, as [south-west, north-east] corners in [longitude, latitude]
+// order (MapLibre's order). MapLibre chooses the zoom that fits the screen.
+const pooleHarbourBounds: [[number, number], [number, number]] = [
+  [-1.99, 50.66],
+  [-1.915, 50.715],
+]
 
 const container = useTemplateRef<HTMLDivElement>('container')
 
@@ -95,8 +99,8 @@ onMounted(() => {
 
   map = new maplibregl.Map({
     container: container.value,
-    center: pooleHarbourCentre,
-    zoom: initialZoom,
+    bounds: pooleHarbourBounds,
+    fitBoundsOptions: { padding: 20 },
     // Always show the full attribution text, as the OpenStreetMap licence requires.
     attributionControl: { compact: false },
     // MapLibre makes the map canvas a focusable landmark region with this label.

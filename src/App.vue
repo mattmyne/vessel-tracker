@@ -1,23 +1,18 @@
 <script setup lang="ts">
-// Root component: lays out the header, map and telemetry panel.
-import { ref } from 'vue'
+// Root component: chooses the data source and lays out the map and panel.
 import TelemetryPanel from './components/TelemetryPanel.vue'
 import TrackingControls from './components/TrackingControls.vue'
 import VesselMap from './components/VesselMap.vue'
-import { pooleHarbourRoute } from './feed/pooleHarbourRoute'
-import type { VesselReport } from './feed/vesselFeed'
+import { useNow } from './composables/useNow'
+import { useVesselTracking } from './composables/useVesselTracking'
+import { SimulatedVesselFeed } from './feed/simulatedVesselFeed'
 
-// TEMPORARY (steps 6 and 7): static preview data so the components can be
-// checked. Replaced by the live feed in step 8.
-const previewTrack = [...pooleHarbourRoute, pooleHarbourRoute[0]].map((w) => w.position)
-const previewCurrent: VesselReport = {
-  position: pooleHarbourRoute[0].position,
-  speedKnots: 8,
-  headingDegrees: 135,
-  timestamp: Date.now() - 4000,
-}
-const previewNow = Date.now()
-const previewIsRunning = ref(false)
+// The only line that knows the data is simulated. A real back end would
+// provide another VesselFeed implementation here (for example over a WebSocket).
+const feed = new SimulatedVesselFeed()
+
+const { latest, track, isRunning, start, pause, reset } = useVesselTracking(feed)
+const now = useNow()
 </script>
 
 <template>
@@ -31,7 +26,7 @@ const previewIsRunning = ref(false)
     <main class="flex flex-1 flex-col md:min-h-0 md:flex-row">
       <!-- A plain div: VesselMap's canvas is already a labelled landmark region. -->
       <div class="h-[60vh] md:h-auto md:flex-1">
-        <VesselMap :track="previewTrack" :current="previewCurrent" />
+        <VesselMap :track="track" :current="latest" />
       </div>
 
       <aside
@@ -41,12 +36,12 @@ const previewIsRunning = ref(false)
         <h2 id="telemetry-heading" class="text-base font-semibold">Telemetry</h2>
         <TrackingControls
           class="mt-3"
-          :is-running="previewIsRunning"
-          @start="previewIsRunning = true"
-          @pause="previewIsRunning = false"
-          @reset="previewIsRunning = false"
+          :is-running="isRunning"
+          @start="start"
+          @pause="pause"
+          @reset="reset"
         />
-        <TelemetryPanel class="mt-4" :report="previewCurrent" :now="previewNow" />
+        <TelemetryPanel class="mt-4" :report="latest" :now="now" />
       </aside>
     </main>
   </div>
