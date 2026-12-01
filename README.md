@@ -84,10 +84,20 @@ Unit tests sit next to the code they test, as `*.test.ts`.
 
 ### How the parts fit together
 
-```text
-SimulatedVesselFeed ──(VesselReport every second)──▶ useVesselTracking ──▶ VesselMap
-        ▲                                               │                   TelemetryPanel
-        └──────────── start / pause / reset ◀── TrackingControls
+```mermaid
+flowchart LR
+  Feed["SimulatedVesselFeed<br/>(implements VesselFeed)"]
+  Tracking["useVesselTracking"]
+  Map["VesselMap"]
+  Panel["TelemetryPanel"]
+  Controls["TrackingControls"]
+
+  Feed -- "VesselReport every second" --> Tracking
+  Tracking -- "track and latest report" --> Map
+  Tracking -- "latest report" --> Panel
+  Tracking -- "isRunning" --> Controls
+  Controls -- "start / pause / reset" --> Tracking
+  Tracking -- "start / pause / reset" --> Feed
 ```
 
 - **The data source sits behind an interface.** `VesselFeed` has five members:
