@@ -1,5 +1,7 @@
 # Vessel tracker
 
+[![CI and deploy status](https://github.com/mattmyne/vessel-tracker/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/mattmyne/vessel-tracker/actions/workflows/deploy.yml)
+
 A small web app that shows a vessel moving live around Poole Harbour, with its
 track, position, speed and heading.
 
