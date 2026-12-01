@@ -1,0 +1,73 @@
+# Checks every push and pull request, and deploys main to GitHub Pages.
+name: CI and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Adds a "Run workflow" button on the Actions tab.
+  workflow_dispatch:
+
+# Least privilege: by default the workflow can only read the repository.
+# The deploy job asks for the extra permissions it needs.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      # npm ci installs exactly the versions in package-lock.json.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # Only builds of main are deployed, so pull requests skip the upload.
+      - name: Upload the site for GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: (github.event_name != 'pull_request') && (github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      # Publish to GitHub Pages.
+      pages: write
+      # Prove to Pages that the upload came from this repository's workflow.
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # Never run two deployments at once; let a running one finish.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
