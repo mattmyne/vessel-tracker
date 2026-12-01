@@ -1,6 +1,18 @@
 <script setup lang="ts">
 // Root component: lays out the header, map and telemetry panel.
-// The map, panel contents and controls are added in later steps.
+import VesselMap from './components/VesselMap.vue'
+import { pooleHarbourRoute } from './feed/pooleHarbourRoute'
+import type { VesselReport } from './feed/vesselFeed'
+
+// TEMPORARY (step 6): show the whole simulated route so the waypoints can be
+// checked on the map. Replaced by the live feed in step 8.
+const previewTrack = [...pooleHarbourRoute, pooleHarbourRoute[0]].map((w) => w.position)
+const previewCurrent: VesselReport = {
+  position: pooleHarbourRoute[0].position,
+  speedKnots: 8,
+  headingDegrees: 135,
+  timestamp: Date.now(),
+}
 </script>
 
 <template>
@@ -12,12 +24,10 @@
     </header>
 
     <main class="flex flex-1 flex-col md:min-h-0 md:flex-row">
-      <section
-        aria-label="Map"
-        class="flex h-[60vh] items-center justify-center bg-slate-200 text-slate-700 md:h-auto md:flex-1"
-      >
-        Map goes here
-      </section>
+      <!-- A plain div: VesselMap's canvas is already a labelled landmark region. -->
+      <div class="h-[60vh] md:h-auto md:flex-1">
+        <VesselMap :track="previewTrack" :current="previewCurrent" />
+      </div>
 
       <aside
         aria-labelledby="telemetry-heading"

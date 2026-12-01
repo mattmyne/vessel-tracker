@@ -13,13 +13,14 @@ const outbound: Waypoint[] = [
   { position: { latitude: 50.704, longitude: -1.976 }, speedKnots: harbourSpeedKnots },
   // North of Brownsea Island
   { position: { latitude: 50.699, longitude: -1.965 }, speedKnots: harbourSpeedKnots },
-  // East of Brownsea Castle
-  { position: { latitude: 50.693, longitude: -1.95 }, speedKnots: harbourSpeedKnots },
-  { position: { latitude: 50.6855, longitude: -1.948 }, speedKnots: harbourSpeedKnots },
+  // East of Brownsea Castle, then down the channel west of North Haven Point
+  { position: { latitude: 50.6956, longitude: -1.9517 }, speedKnots: harbourSpeedKnots },
+  { position: { latitude: 50.6902, longitude: -1.953 }, speedKnots: harbourSpeedKnots },
+  { position: { latitude: 50.6848, longitude: -1.9534 }, speedKnots: harbourSpeedKnots },
   // Harbour entrance, between Sandbanks and South Haven Point
-  { position: { latitude: 50.68, longitude: -1.9485 }, speedKnots: harbourSpeedKnots },
+  { position: { latitude: 50.682, longitude: -1.9508 }, speedKnots: harbourSpeedKnots },
+  { position: { latitude: 50.6793, longitude: -1.9431 }, speedKnots: harbourSpeedKnots },
   // Poole Bay
-  { position: { latitude: 50.676, longitude: -1.942 }, speedKnots: baySpeedKnots },
   { position: { latitude: 50.67, longitude: -1.933 }, speedKnots: baySpeedKnots },
   { position: { latitude: 50.664, longitude: -1.92 }, speedKnots: baySpeedKnots },
 ]
