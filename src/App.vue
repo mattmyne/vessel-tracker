@@ -1,18 +1,23 @@
 <script setup lang="ts">
 // Root component: lays out the header, map and telemetry panel.
+import { ref } from 'vue'
+import TelemetryPanel from './components/TelemetryPanel.vue'
+import TrackingControls from './components/TrackingControls.vue'
 import VesselMap from './components/VesselMap.vue'
 import { pooleHarbourRoute } from './feed/pooleHarbourRoute'
 import type { VesselReport } from './feed/vesselFeed'
 
-// TEMPORARY (step 6): show the whole simulated route so the waypoints can be
-// checked on the map. Replaced by the live feed in step 8.
+// TEMPORARY (steps 6 and 7): static preview data so the components can be
+// checked. Replaced by the live feed in step 8.
 const previewTrack = [...pooleHarbourRoute, pooleHarbourRoute[0]].map((w) => w.position)
 const previewCurrent: VesselReport = {
   position: pooleHarbourRoute[0].position,
   speedKnots: 8,
   headingDegrees: 135,
-  timestamp: Date.now(),
+  timestamp: Date.now() - 4000,
 }
+const previewNow = Date.now()
+const previewIsRunning = ref(false)
 </script>
 
 <template>
@@ -34,7 +39,14 @@ const previewCurrent: VesselReport = {
         class="border-t border-slate-300 bg-white p-4 text-slate-900 md:w-80 md:overflow-y-auto md:border-t-0 md:border-l"
       >
         <h2 id="telemetry-heading" class="text-base font-semibold">Telemetry</h2>
-        <p class="mt-2 text-slate-700">Telemetry and controls go here.</p>
+        <TrackingControls
+          class="mt-3"
+          :is-running="previewIsRunning"
+          @start="previewIsRunning = true"
+          @pause="previewIsRunning = false"
+          @reset="previewIsRunning = false"
+        />
+        <TelemetryPanel class="mt-4" :report="previewCurrent" :now="previewNow" />
       </aside>
     </main>
   </div>
